@@ -36,20 +36,25 @@ if command -v pandoc >/dev/null 2>&1; then
     echo "✅ PDF generated with native pandoc: LLM-Math-Textbook.pdf"
 else
     echo "⚠️ pandoc not found, falling back to pypandoc (will download pandoc binary)"
-    python - <<PY
-import pypandoc, sys, pathlib
-files = [str(p) for p in pathlib.Path('.').joinpath('docs').glob('*.md')]
-# Ensure order matches the FILES array defined above
+    python3 - <<PY
+import pypandoc, pathlib, sys
+# Ensure pandoc binary is available; download if missing
+try:
+    pypandoc.get_pandoc_version()
+except OSError:
+    pypandoc.download_pandoc()
+
 order = [
     '00-requirements.md','01-outline.md','02-intro.md','03-probability.md',
     '04-linear-algebra.md','05-activation-softmax.md','06-attention.md',
     '07-multihead-attention.md','08-positional-encoding.md','09-transformer-layer.md',
     '10-training-concept.md','11-summary-exercises.md'
 ]
-ordered = [f for f in order if pathlib.Path('docs', f).exists()]
-content = "\n\n".join(open(pathlib.Path('docs', f)).read() for f in ordered)
+# Concatenate files in the defined order
+content = "\n\n".join(open(pathlib.Path('docs', f), encoding='utf-8').read() for f in order if pathlib.Path('docs', f).exists())
+# Convert to PDF using pypandoc (pandoc binary will be auto‑downloaded)
 output = pypandoc.convert_text(content, 'pdf', format='md', extra_args=['-V','geometry:margin=1in','-V','mainfont=DejaVu Serif','-V','fontsize=12pt','--toc'])
-with open('LLM-Math-Textbook.pdf','wb') as f:
+with open('LLM-Math-Textbook.pdf', 'wb') as f:
     f.write(output)
 print('✅ PDF generated with pypandoc: LLM-Math-Textbook.pdf')
 PY
