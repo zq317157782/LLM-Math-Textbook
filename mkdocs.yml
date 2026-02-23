@@ -1,0 +1,21 @@
+site_name: LLM Math Textbook
+nav:
+  - Introduction: docs/02-intro.md
+  - Probability Model: docs/03-probability.md
+  - Linear Algebra: docs/04-linear-algebra.md
+  - Activation & Softmax: docs/05-activation-softmax.md
+  - Attention: docs/06-attention.md
+  - Multi‑Head Attention: docs/07-multihead-attention.md
+  - Positional Encoding: docs/08-positional-encoding.md
+  - Transformer Layer: docs/09-transformer-layer.md
+  - Training Concept: docs/10-training-concept.md
+  - Exercises: docs/11-summary-exercises.md
+theme:
+  name: material
+markdown_extensions:
+  - pymdownx.arithmatex
+  - admonition
+  - toc:
+      permalink: true
+extra_javascript:
+  - https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.0/es5/tex-mml-chtml.js

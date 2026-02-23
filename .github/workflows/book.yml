@@ -1,0 +1,42 @@
+name: Build & Deploy Textbook
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+
+      - name: Install dependencies
+        run: |
+          sudo apt-get update -y
+          sudo apt-get install -y pandoc texlive-xetex
+          pip install -r requirements.txt
+
+      - name: Build PDF
+        run: |
+          chmod +x scripts/build_book.sh
+          ./scripts/build_book.sh
+
+      - name: Upload PDF as artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: LLM-Math-Textbook-PDF
+          path: LLM-Math-Textbook.pdf
+
+      - name: Deploy MkDocs site
+        uses: mkdocs mkdocs-action@v1
+        with:
+          config-file: mkdocs.yml
+          publish-dir: site
+          gh-deploy-key: ${{ secrets.GITHUB_TOKEN }}
