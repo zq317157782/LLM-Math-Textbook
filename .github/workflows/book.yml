@@ -17,13 +17,12 @@ jobs:
         with:
           python-version: '3.10'
 
-      - name: Install dependencies
+      - name: Install Python dependencies
         run: |
-          sudo apt-get update -y
-          sudo apt-get install -y pandoc texlive-xetex
           pip install -r requirements.txt
+          pip install pypandoc
 
-      - name: Build PDF
+      - name: Build PDF (pandoc or pypandoc fallback)
         run: |
           chmod +x scripts/build_book.sh
           ./scripts/build_book.sh
